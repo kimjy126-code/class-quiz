@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>모둠 탐구 방탈출</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17233b;
+      --paper: #fffdf6;
+      --blue: #176b87;
+      --gold: #f2b544;
+      --red: #a53d3d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #e8f1f2;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "맑은 고딕", sans-serif;
+      font-size: 18px;
+    }
+
+    button {
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 2px solid #29465a;
+      border-radius: 12px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 4px solid #ffca55;
+      outline-offset: 3px;
+    }
+
+    .game {
+      max-width: 760px;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 3px solid #29465a;
+      border-radius: 22px;
+      background: var(--paper);
+      box-shadow: 0 12px 30px #17304422;
+    }
+
+    header {
+      padding: 18px;
+      color: white;
+      background: #173c52;
+    }
+
+    header h1 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 6vw, 34px);
+    }
+
+    .status {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    main { padding: 18px; }
+
+    .room-title {
+      margin: 0 0 4px;
+      font-size: clamp(23px, 5vw, 30px);
+    }
+
+    .team-title {
+      margin: 0 0 14px;
+      color: #43566a;
+      font-weight: 700;
+    }
+
+    .scene {
+      position: relative;
+      display: flex;
+      min-height: 220px;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 12px;
+      overflow: hidden;
+      padding: 22px 14px;
+      border: 3px solid #344d5c;
+      border-radius: 18px;
+    }
+
+    .harbor {
+      background:
+        linear-gradient(#bfe9f3 0 48%, #338eaa 48% 72%, #d4bd87 72%);
+    }
+
+    .salt {
+      background:
+        repeating-linear-gradient(0deg, #f8f6df 0 26px, #d6d0a6 27px 30px),
+        #e7e2c5;
+    }
+
+    .market {
+      background:
+        linear-gradient(#f9dca8 0 70%, #b88758 70%);
+    }
+
+    .object {
+      position: relative;
+      z-index: 1;
+      min-width: 115px;
+      min-height: 68px;
+      border: 2px solid #263f50;
+      background: #fffef4ee;
+    }
+
+    .object .icon {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .hidden-object {
+      min-width: 54px;
+      min-height: 54px;
+      align-self: flex-end;
+      border-radius: 50%;
+      color: #745600;
+      background: #fff2a7;
+      box-shadow: 0 0 14px #ffe46b;
+    }
+
+    .door-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .door {
+      min-width: 170px;
+      min-height: 58px;
+      color: white;
+      background: #704827;
+      border-color: #442a17;
+    }
+
+    .panel {
+      margin-top: 14px;
+      padding: 14px;
+      border: 2px solid #c8d3d8;
+      border-radius: 14px;
+      background: #f4f8f8;
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    #message {
+      min-height: 30px;
+      margin: 8px 0 0;
+      font-weight: 750;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .hint-button {
+      color: white;
+      background: #176b87;
+      border-color: #0c4c62;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(56px, 1fr));
+      gap: 8px;
+      max-width: 310px;
+      margin-top: 10px;
+    }
+
+    .keypad button {
+      min-height: 54px;
+      font-size: 22px;
+    }
+
+    .code-display {
+      display: inline-block;
+      min-width: 120px;
+      padding: 8px 12px;
+      border: 2px solid #526873;
+      border-radius: 8px;
+      background: white;
+      font-size: 25px;
+      font-weight: 850;
+      letter-spacing: 8px;
+      text-align: center;
+    }
+
+    .success {
+      padding: 28px 12px;
+      text-align: center;
+    }
+
+    .success h2 {
+      margin: 0 0 12px;
+      color: #176b45;
+      font-size: clamp(38px, 10vw, 58px);
+    }
+
+    .success p {
+      font-size: 22px;
+      font-weight: 750;
+    }
+
+    .restart {
+      min-width: 150px;
+      color: white;
+      background: #176b45;
+      border-color: #0f4e32;
+    }
+
+    .small-note {
+      margin: 12px 0 0;
+      color: #4b5c66;
+      font-size: 15px;
+    }
+
+    @media (max-width: 430px) {
+      body { padding: 8px; }
+      main, header { padding: 14px; }
+      .status { font-size: 18px; }
+      .scene { min-height: 200px; gap: 8px; }
+      .object { min-width: 105px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <header>
+      <h1>모둠 탐구 방탈출</h1>
+      <div class="status">
+        <span id="roomStatus">첫째 방 · 1/3</span>
+        <span>시간 <span id="timer">0:00</span></span>
+      </div>
+    </header>
+    <main id="gameContent" aria-live="polite"></main>
+  </div>
+
+  <script>
+    const rooms = [
+      {
+        title: "첫째 방 · 포구와 철도",
+        team: "1모둠 · 개항기 우리 동네 포구의 변화",
+        scene: "harbor",
+        objects: [
+          { icon: "🅿️", name: "주차장 자리", clue: "지금 주차장인 자리는 백 년 전 배가 드나들던 포구였습니다." },
+          { icon: "🚤", name: "포구", clue: "백 년 전 이 자리에는 배가 드나들던 포구가 있었습니다." },
+          { icon: "🚂", name: "철도", clue: "철도가 놓이면서 포구의 역할이 줄었습니다." },
+          { icon: "📍", name: "지역 경제", clue: "개항 이후 교통의 변화가 지역 경제를 바꾸었습니다." }
+        ],
+        hint: "단서에 나온 숫자를 찾아 문 자물쇠에 누르세요."
+      },
+      {
+        title: "둘째 방 · 옛 염전 자리",
+        team: "2모둠 · 우리 학교 자리의 옛 모습",
+        scene: "salt",
+        objects: [
+          { icon: "🏫", name: "학교 자리", clue: "학교가 세워지기 전에는 이 자리에 염전이 있었습니다." },
+          { icon: "🧂", name: "염전", clue: "학교가 세워지기 전 이곳에는 염전이 있었습니다." },
+          { icon: "🪧", name: "동네 이름", clue: "동네 이름도 소금과 관련이 있었습니다." }
+        ],
+        hint: "염전과 소금 단서를 살펴보고, 숨은 물건을 문 앞에 가져가세요."
+      },
+      {
+        title: "셋째 방 · 시장 골목 간판",
+        team: "3모둠 · 시장 골목 간판으로 본 생활사",
+        scene: "market",
+        objects: [
+          { icon: "🏪", name: "오래된 가게", clue: "가장 오래된 가게는 육십 년이 넘었습니다." },
+          { icon: "🪵", name: "나무 간판", clue: "간판 재료는 나무에서 시작했습니다." },
+          { icon: "▰", name: "함석 간판", clue: "간판 재료는 나무, 함석, 아크릴 순으로 바뀌었습니다." },
+          { icon: "🔠", name: "아크릴 간판", clue: "간판 재료는 나무, 함석, 아크릴 순으로 바뀌었습니다." }
+        ],
+        hint: "간판 재료가 바뀐 순서대로 세 가지 간판을 누르세요."
+      }
+    ];
+
+    let currentRoom = 0;
+    let enteredCode = "";
+    let selectedSalt = false;
+    let signSequence = [];
+    let penaltySeconds = 0;
+    let startedAt = Date.now();
+    let finished = false;
+
+    const content = document.getElementById("gameContent");
+    const roomStatus = document.getElementById("roomStatus");
+    const timer = document.getElementById("timer");
+
+    function elapsedSeconds() {
+      return Math.floor((Date.now() - startedAt) / 1000) + penaltySeconds;
+    }
+
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const remainder = String(seconds % 60).padStart(2, "0");
+      return `${minutes}:${remainder}`;
+    }
+
+    function updateTimer() {
+      timer.textContent = formatTime(elapsedSeconds());
+    }
+
+    setInterval(() => {
+      if (!finished) updateTimer();
+    }, 1000);
+
+    function renderRoom() {
+      const room = rooms[currentRoom];
+      roomStatus.textContent = `${currentRoom + 1 === 1 ? "첫째" : currentRoom + 1 === 2 ? "둘째" : "셋째"} 방 · ${currentRoom + 1}/3`;
+
+      const objectButtons = room.objects.map((object, index) => `
+        <button class="object" data-action="clue" data-index="${index}">
+          <span class="icon" aria-hidden="true">${object.icon}</span>${object.name}
+        </button>
+      `).join("");
+
+      let extra = "";
+      if (currentRoom === 0) {
+        extra = `
+          <section class="panel" aria-label="숫자 자물쇠">
+            <h3>숫자 자물쇠</h3>
+            <div class="code-display" id="codeDisplay" aria-live="polite">　</div>
+            <div class="keypad">
+              ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-action="digit" data-digit="${n}" aria-label="${n} 누르기">${n}</button>`).join("")}
+              <button data-action="clear" aria-label="지우기">지우기</button>
+              <button data-action="digit" data-digit="0" aria-label="0 누르기">0</button>
+              <button data-action="check-code">확인</button>
+            </div>
+          </section>`;
+      } else if (currentRoom === 1) {
+        extra = `
+          <div class="door-row">
+            <button class="door" data-action="salt-door">문 앞에 가져다 놓기</button>
+          </div>
+          <p class="small-note">숨은 물건을 누른 뒤 문을 누르세요.</p>`;
+      } else {
+        extra = `<p class="small-note">간판 재료 세 가지를 차례대로 누르세요.</p>`;
+      }
+
+      content.innerHTML = `
+        <h2 class="room-title">${room.title}</h2>
+        <p class="team-title">${room.team}</p>
+        <div class="scene ${room.scene}" aria-label="${room.title} 모습">
+          ${objectButtons}
+          ${currentRoom === 1 ? `<button class="object hidden-object" data-action="find-salt" aria-label="숨은 물건">✦</button>` : ""}
+        </div>
+        ${currentRoom === 0 ? "" : ""}
+        ${extra}
+        <section class="panel">
+          <h3>단서</h3>
+          <p id="clueText">물건을 눌러 단서를 확인하세요.</p>
+          <p id="message" role="status"></p>
+        </section>
+        <div class="controls">
+          <button class="hint-button" data-action="hint">힌트 · 시간 30초 추가</button>
+        </div>
+      `;
+
+      content.onclick = handleAction;
+    }
+
+    function showMessage(text) {
+      const message = document.getElementById("message");
+      if (message) message.textContent = text;
+    }
+
+    function handleAction(event) {
+      const button = event.target.closest("button[data-action]");
+      if (!button || finished) return;
+
+      const action = button.dataset.action;
+      const room = rooms[currentRoom];
+
+      if (action === "clue") {
+        const index = Number(button.dataset.index);
+        document.getElementById("clueText").textContent = room.objects[index].clue;
+
+        if (currentRoom === 2) {
+          const names = ["나무 간판", "함석 간판", "아크릴 간판"];
+          const sequenceIndex = signSequence.length;
+          showMessage(sequenceIndex < names.length
+            ? `다음에 누를 간판: ${names[sequenceIndex]}`
+            : "세 간판을 모두 눌렀습니다.");
+        }
+      }
+
+      if (action === "digit") {
+        if (enteredCode.length < 3) enteredCode += button.dataset.digit;
+        updateCodeDisplay();
+      }
+
+      if (action === "clear") {
+        enteredCode = "";
+        updateCodeDisplay();
+        showMessage("");
+      }
+
+      if (action === "check-code") {
+        if (enteredCode === "100") {
+          advanceRoom();
+        } else {
+          enteredCode = "";
+          updateCodeDisplay();
+          showMessage("단서를 다시 살펴보세요");
+        }
+      }
+
+      if (action === "find-salt") {
+        selectedSalt = true;
+        document.getElementById("clueText").textContent = "숨은 물건을 찾았어요. 문 앞에 가져가세요.";
+        showMessage("숨은 물건을 골랐습니다.");
+      }
+
+      if (action === "salt-door") {
+        if (selectedSalt) advanceRoom();
+        else showMessage("단서를 다시 살펴보세요");
+      }
+
+      if (action === "hint") {
+        penaltySeconds += 30;
+        updateTimer();
+        showMessage(room.hint);
+      }
+    }
+
+    function updateCodeDisplay() {
+      const display = document.getElementById("codeDisplay");
+      if (display) display.textContent = enteredCode || "　";
+    }
+
+    function advanceRoom() {
+      currentRoom += 1;
+      enteredCode = "";
+      selectedSalt = false;
+      signSequence = [];
+
+      if (currentRoom >= rooms.length) {
+        finishGame();
+      } else {
+        renderRoom();
+      }
+    }
+
+    // 셋째 방에서는 간판을 누른 순서만 확인합니다.
+    content.addEventListener("click", event => {
+      const button = event.target.closest('button[data-action="clue"]');
+      if (!button || currentRoom !== 2 || finished) return;
+
+      const index = Number(button.dataset.index);
+      const name = rooms[2].objects[index].name;
+      const correctOrder = ["나무 간판", "함석 간판", "아크릴 간판"];
+      const expected = correctOrder[signSequence.length];
+
+      if (name === expected) {
+        signSequence.push(name);
+        if (signSequence.length === correctOrder.length) {
+          advanceRoom();
+        } else {
+          showMessage(`맞았어요. 다음은 ${correctOrder[signSequence.length]}입니다.`);
+        }
+      } else {
+        signSequence = [];
+        showMessage("단서를 다시 살펴보세요");
+      }
+    });
+
+    function finishGame() {
+      finished = true;
+      updateTimer();
+      roomStatus.textContent = "모든 방 통과 · 3/3";
+      content.innerHTML = `
+        <section class="success">
+          <h2>탈출 성공</h2>
+          <p>걸린 시간: ${formatTime(elapsedSeconds())}</p>
+          <button class="restart" id="restartButton">처음부터</button>
+        </section>`;
+      document.getElementById("restartButton").addEventListener("click", restartGame);
+    }
+
+    function restartGame() {
+      currentRoom = 0;
+      enteredCode = "";
+      selectedSalt = false;
+      signSequence = [];
+      penaltySeconds = 0;
+      startedAt = Date.now();
+      finished = false;
+      updateTimer();
+      renderRoom();
+    }
+
+    renderRoom();
+    updateTimer();
+  </script>
+</body>
+</html>
